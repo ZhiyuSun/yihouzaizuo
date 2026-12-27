@@ -1,0 +1,12 @@
+numpy
+scipy
+numba
+soundfile
+librosa
+pyloudnorm
+pillow
+fonttools
+playwright
+# only for music/hum/hum.py
+sherpa-onnx
+pyworld

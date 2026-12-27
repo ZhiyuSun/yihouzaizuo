@@ -1,0 +1,9 @@
+build/
+samples/
+models/
+src/*_ispc.h
+src/ui_ids.h
+covers/out/
+__pycache__/
+*.nbi
+*.nbc

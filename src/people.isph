@@ -1,0 +1,15 @@
+static inline float cap2(v2 p,v2 a,v2 b,float ra,float rb){ v2 pa=p-a,ba=b-a; float h=sat(dot2(pa,ba)/max(1e-6f,dot2(ba,ba))); return len2(pa-ba*h)-mixf(ra,rb,h); }
+static inline float ell2(v2 p,v2 c,float rx,float ry){ v2 q=make2((p.x-c.x)/rx,(p.y-c.y)/ry); return (len2(q)-1)*min(rx,ry); }
+static inline float box2(v2 p,v2 c,float hx,float hy){ float dx=abs(p.x-c.x)-hx,dy=abs(p.y-c.y)-hy; float ax=max(dx,0.f),ay=max(dy,0.f); return sqrt(ax*ax+ay*ay)+min(max(dx,dy),0.f); }
+// a person, facing +x*f. hip position, torso lean, two arms by elbow/hand offsets, hair kind
+static inline float person(v2 p,v2 hip,float f,float lean,v2 e1,v2 h1_,v2 e2,v2 h2_,float s,int hair,bool sit,float nod){
+  v2 q=make2((p.x-hip.x)*f/s,(p.y-hip.y)/s); v2 z={0,0}; v2 sh={lean,0.50f}; float d=cap2(q,z,sh,0.150f,0.128f); 
+  v2 nk={lean*1.18f+0.012f,0.60f},hd={lean*1.32f+0.035f+nod,0.745f-0.4f*abs(nod)}; d=smin(d,cap2(q,sh,nk,0.075f,0.052f),0.07f); float h=ell2(q,hd,0.090f,0.118f); v2 ns={hd.x+0.090f,hd.y-0.012f}; h=smin(h,ell2(q,ns,0.014f,0.020f),0.035f);
+  if(hair==1){ v2 c1={hd.x-0.030f,hd.y+0.03f},b1={hd.x-0.085f,hd.y-0.05f},b2={hd.x-0.10f,hd.y-0.22f}; h=min(h,ell2(q,c1,0.104f,0.112f)); h=smin(h,cap2(q,b1,b2,0.058f,0.045f),0.04f); } // long
+  else if(hair==2){ v2 c1={hd.x-0.028f,hd.y+0.032f},b1={hd.x-0.095f,hd.y+0.085f}; h=min(h,ell2(q,c1,0.100f,0.108f)); h=smin(h,len2(q-b1)-0.05f,0.02f); } // bun
+  else { v2 c1={hd.x-0.022f,hd.y+0.036f}; h=min(h,ell2(q,c1,0.096f,0.100f)); }
+  d=smin(d,h,0.03f);
+  v2 s1={lean+0.02f,0.475f}; v2 a={s1.x+e1.x,s1.y+e1.y}; v2 b={a.x+h1_.x,a.y+h1_.y}; float ar=min(cap2(q,s1,a,0.066f,0.050f),cap2(q,a,b,0.049f,0.036f)); v2 a2={s1.x+e2.x,s1.y+e2.y}; v2 c2={a2.x+h2_.x,a2.y+h2_.y}; ar=min(ar,min(cap2(q,s1,a2,0.066f,0.050f),cap2(q,a2,c2,0.049f,0.036f))); d=smin(d,ar,0.03f);
+  if(sit){ v2 kn={0.40f,0.03f},ft={0.37f,-0.45f}; d=smin(d,min(cap2(q,z,kn,0.105f,0.075f),cap2(q,kn,ft,0.07f,0.05f)),0.05f); }
+  else { v2 k1={0.05f,-0.42f},f1={-0.01f,-0.86f},k2={-0.04f,-0.42f},f2={-0.09f,-0.86f}; d=smin(d,min(min(cap2(q,z,k1,0.105f,0.07f),cap2(q,k1,f1,0.068f,0.05f)),min(cap2(q,z,k2,0.105f,0.07f),cap2(q,k2,f2,0.068f,0.05f))),0.05f); }
+  return d*s; }
